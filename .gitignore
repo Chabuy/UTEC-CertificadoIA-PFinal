@@ -1,0 +1,16 @@
+.env
+.env.*
+*.key
+*.pem
+credentials*.json
+secrets*.json
+
+data/*.json
+!data/.gitkeep
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db
