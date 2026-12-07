@@ -1,3 +1,13 @@
+# Diseño de la solución · Centro Horizonte
+
+## Problema y alcance
+
+Centro Horizonte es una institución educativa ficticia que recibe consultas sobre cursos, inscripciones, horarios y constancias. El prototipo ayuda al equipo administrativo a identificar qué consultas se pueden responder con la documentación y cuáles requieren revisión humana.
+
+El proceso comienza cuando se ejecuta el programa. Usa consultas sintéticas de `inbox/` y deja los resultados en un archivo local. Una derivación queda registrada para que una persona pueda revisarla.
+
+## Recorrido de una consulta
+
 [Diagrama en PDF](./diagrama-flujo-centro-horizonte.pdf) · [Diagrama editable en draw.io](./diagrama-flujo-centro-horizonte.drawio)
 
 1. **Python** carga los resultados anteriores y revisa los archivos `.txt`. Usa el nombre sin extensión como identificador. Por ejemplo, `consulta_004.txt` se identifica como `consulta_004`. Si el caso ya está resuelto o derivado, sigue con el próximo archivo. En los demás casos, envía a n8n el identificador y la pregunta.
