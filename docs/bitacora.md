@@ -111,3 +111,37 @@ Se evaluó el uso de Gemini / IA dentro del flujo de n8n para clasificar consult
 * **César:** continuar el desarrollo de `proceso.py` y mantener el flujograma en Draw.io.
 * **Federico:** terminar de preparar n8n en equipo/PC, cargar y ajustar el flujo y sus nodos para devolver el JSON esperado.
 * **Luis:** avanzar con las pruebas, la bitácora y la presentación.
+
+## N° 4: Bitácora de equipo
+* **Fecha:** 08/12/2026 - martes
+* **Hora:** 09:00 - 12:00
+* **Medio:** Presencial UTEC
+* **Participación:** FR + LD
+
+### 1. Propósito de la sesión
+Presentar a los docentes el avance del proyecto Centro Horizonte, mostrar la organización del trabajo y el flujo documental entre Drive, Notion y GitHub, analizar casos de error en consultas (como el comportamiento de la pregunta 12 observado en otro grupo) y avanzar en la definición del nombre del equipo.
+
+### 2. Cambios realizados y evidencia asociada
+* Se expuso ante los docentes el estado de avance del equipo, el reparto de tareas y la dinámica de trabajo apoyada en Google Drive y Notion con consolidación posterior en GitHub.
+* Se observó en clase el caso de otro grupo donde la pregunta 12 genera error, tomando nota de revisar el manejo de errores y casos borde en las pruebas del sistema.
+* Se evaluaron candidaturas para el nombre del grupo, destacando opciones como **Out of Matrix** y **Out of Docker** (corrigiendo la ortografía a *Out of Docker*).
+* **Evidencia asociada:** registro de la sesión del 08/12/2026 en Notion / `docs/bitacora.md`, notas de seguimiento de pruebas (`docs/pruebas.md`) y repositorio en GitHub.
+
+### 3. Decisiones y motivos
+* **Flujo documental Drive/Notion → GitHub:** mantener Google Drive y Notion como apoyo de trabajo y respaldo, centralizando la versión final controlada en GitHub para evitar duplicaciones o desorden.
+* **Revisar el tratamiento de errores en consultas (caso pregunta 12):** analizar qué dispara el error en casos como la pregunta 12 para asegurar que el sistema maneje correctamente los fallos o estados esperados sin comportamientos inesperados.
+* **Candidatos a nombre de equipo:** avanzar con propuestas como *Out of Matrix* y *Out of Docker* para definir la identidad final del grupo.
+
+### 4. Dificultades y cómo se investigaron
+Analizar qué ocurre cuando una consulta (como el ejemplo de la pregunta 12 visto en otro grupo) provoca error y verificar cómo debe responder o registrarse el sistema frente a ese escenario.
+
+### 5. Uso de IA o ayuda externa y cómo se verificó
+Se utilizó asistencia de IA para estructurar y redactar la entrada de bitácora a partir de las notas de clase, contrastando el contenido con la organización acordada y los criterios del proyecto.
+
+### 6. Material generado que se corrigió o descartó y motivo
+* Se corrigió la grafía de *"Out of Doker"* a **"Out of Docker"** para mantener consistencia terminológica en inglés y con la tecnología utilizada.
+
+### 7. Próximos pasos y responsables
+* **Luis y Federico:** revisar y documentar en `docs/pruebas.md` los casos de error y consultas problemáticas (incluyendo el caso de referencia de la pregunta 12) y coordinar con César la integración en el repositorio.
+* **Equipo:** cerrar el nombre definitivo del grupo (entre *Out of Matrix*, *Out of Docker* u otras opciones acordadas) y avanzar en los entregables pendientes (`docs/pruebas.md` y `presentacion/README.md`).
+
