@@ -124,7 +124,7 @@ Presentar a los docentes el avance del proyecto Centro Horizonte, mostrar la org
 ### 2. Cambios realizados y evidencia asociada
 * Se expuso ante los docentes el estado de avance del equipo, el reparto de tareas y la dinámica de trabajo apoyada en Google Drive y Notion con consolidación posterior en GitHub.
 * Se observó en clase el caso de otro grupo donde la pregunta 12 genera error, tomando nota de revisar el manejo de errores y casos borde en las pruebas del sistema.
-* Se evaluaron candidaturas para el nombre del grupo, destacando opciones como **Out of Matrix** y **Out of Docker** (corrigiendo la ortografía a *Out of Docker*).
+* Se evaluaron candidaturas para el nombre del grupo, destacando opciones como **Out of Matrix** y **Out of Docker**.
 * **Evidencia asociada:** registro de la sesión del 08/12/2026 en Notion / `docs/bitacora.md`, notas de seguimiento de pruebas (`docs/pruebas.md`) y repositorio en GitHub.
 
 ### 3. Decisiones y motivos
@@ -139,9 +139,8 @@ Analizar qué ocurre cuando una consulta (como el ejemplo de la pregunta 12 vist
 Se utilizó asistencia de IA para estructurar y redactar la entrada de bitácora a partir de las notas de clase, contrastando el contenido con la organización acordada y los criterios del proyecto.
 
 ### 6. Material generado que se corrigió o descartó y motivo
-* Se corrigió la grafía de *"Out of Doker"* a **"Out of Docker"** para mantener consistencia terminológica en inglés y con la tecnología utilizada.
+No se modificó ni descartó material.
 
 ### 7. Próximos pasos y responsables
 * **Luis y Federico:** revisar y documentar en `docs/pruebas.md` los casos de error y consultas problemáticas (incluyendo el caso de referencia de la pregunta 12) y coordinar con César la integración en el repositorio.
 * **Equipo:** cerrar el nombre definitivo del grupo (entre *Out of Matrix*, *Out of Docker* u otras opciones acordadas) y avanzar en los entregables pendientes (`docs/pruebas.md` y `presentacion/README.md`).
-
