@@ -10,9 +10,9 @@ Python lee los archivos `.txt` de `inbox/` y usa el nombre sin extensión como i
 ## Cómo ejecutar
 
 1. Abrir terminal en la carpeta donde está `processor.py` 
-2. Si el flujo **Centro Horizonte - Consultas** todavía no está en n8n, importar el archivo [workflow.json](workflow.json), seleccionar credencial en el nodo **Google Gemini Chat Model** 
+2. Si el flujo **Centro Horizonte - Consultas** todavía no está en n8n, importar el archivo [workflow.json](workflow.json), seleccionar la credencial en el nodo **Google Gemini Chat Model** y publicar el flujo.
 
-3. Abrir `config.json` y ajustar estos valores según entorno.
+3. Revisar los valores en [config.example.json](config.example.json). El procesador lee ese archivo directamente.
 
    | Campo | Qué indica |
    | --- | --- |
@@ -20,9 +20,11 @@ Python lee los archivos `.txt` de `inbox/` y usa el nombre sin extensión como i
    | `inbox_dir` | Carpeta de entrada. El valor del starter es `inbox`. |
    | `state_file` | Archivo donde se guardan los resultados. El valor del starter es `data/state.json`. |
 
-5. Ejecutar el procesador desde la misma carpeta.
+4. Ejecutar el procesador desde la misma carpeta.
 
+   ```powershell
    python .\processor.py
+   ```
 
 
 ## Cómo leer los resultados

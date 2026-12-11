@@ -17,7 +17,7 @@ def read_file(file_path):
 def load_state(state_path):
     """Lee el historial guardado y devuelve un diccionario por identificador."""
     # En la primera ejecución puede faltar el archivo. Empezamos con un diccionario vacío.
-    if not state_path.exists():
+    if not state_path.exists(): # compruba si el archivo existe
         return {}
 
     # json.loads convierte el texto del archivo en datos de Python.
@@ -40,23 +40,18 @@ def load_state(state_path):
 
 def save_state(state_path, historial):
     """Guarda el historial como JSON en la ruta indicada en la configuración."""
-    # Creamos la carpeta que contiene el historial si todavía no existe.
-    state_path.parent.mkdir(parents=True, exist_ok=True)
-
-    # Convertimos el diccionario a texto JSON con tildes y sangría.
-    texto = json.dumps(historial, ensure_ascii=False, indent=4)
-
-    # Escribimos el texto en un temporal. Por ejemplo, state.json.tmp.
-    temp_path = Path(str(state_path) + ".tmp")
-    temp_path.write_text(texto, encoding="utf-8")
+    # Guardamos el diccionario en JSON en un archivo temporal.
+    temporal = f"{state_path}.tmp"
+    with open(temporal, "w", encoding="utf-8") as archivo:
+        json.dump(historial, archivo)
 
     # Cuando el archivo temporal está completo, lo movemos a la ruta del historial.
-    temp_path.replace(state_path)
+    os.replace(temporal, state_path)
 
 
 def validate_response(respuesta, identificador):
     """Comprueba que la respuesta de n8n cumpla el formato del proyecto."""
-    campos = ("id", "category", "status", "answer", "reason", "sources")
+    campos = ["id", "category", "status", "answer", "reason", "sources"]
     for campo in campos:
         if campo not in respuesta:
             raise ValueError(f"Falta el campo {campo} en la respuesta de n8n.")
@@ -64,15 +59,15 @@ def validate_response(respuesta, identificador):
     if respuesta["id"] != identificador:
         raise ValueError("El identificador devuelto por n8n no coincide.")
 
-    categorias = (
+    categorias = [
         "institucion", "cursos", "inscripciones", "horarios",
         "calendario", "certificaciones", "fuera_de_alcance",
-    )
+    ]
     if respuesta["category"] not in categorias:
         raise ValueError("La categoría de la respuesta no es válida.")
 
     estado = respuesta["status"]
-    if estado not in ("resolved", "needs_review"):
+    if estado not in ["resolved", "needs_review"]:
         raise ValueError("El estado devuelto por n8n no es válido.")
 
     # Revisamos que las fuentes pertenezcan a la base y que cada una aparezca una vez.
@@ -80,40 +75,37 @@ def validate_response(respuesta, identificador):
     if type(fuentes) != list:
         raise ValueError("El campo sources debe ser una lista.")
 
-    fuentes_validas = ("institucion", "cursos", "inscripciones", "calendario", "certificaciones")
-    fuentes_vistas = []
+    fuentes_validas = ["institucion", "cursos", "inscripciones", "calendario", "certificaciones"]
     for fuente in fuentes:
         if fuente not in fuentes_validas:
             raise ValueError("La respuesta contiene una fuente desconocida.")
-        if fuente in fuentes_vistas:
+        if fuentes.count(fuente) > 1:
             raise ValueError("La respuesta contiene una fuente repetida.")
-        fuentes_vistas.append(fuente)
 
-    # En JSON, null se convierte en None al leer la respuesta en Python.
-    respuesta_texto = respuesta["answer"]
-    motivo = respuesta["reason"]
+    # El estado indica cuál campo debe tener texto y cuál debe valer None.
     if estado == "resolved":
-        if type(respuesta_texto) != str or respuesta_texto.strip() == "":
-            raise ValueError("Una consulta resuelta necesita una respuesta con texto.")
-        if motivo is not None or not fuentes:
-            raise ValueError("Una consulta resuelta necesita fuentes y reason debe ser null.")
+        campo_con_texto = "answer"
+        campo_nulo = "reason"
+        if len(fuentes) == 0:
+            raise ValueError("Una consulta resuelta necesita al menos una fuente.")
     else:
-        if type(motivo) != str or motivo.strip() == "":
-            raise ValueError("Una consulta derivada necesita un motivo con texto.")
-        if respuesta_texto is not None:
-            raise ValueError("Una consulta derivada debe tener answer en null.")
+        campo_con_texto = "reason"
+        campo_nulo = "answer"
+
+    texto = respuesta[campo_con_texto]
+    if type(texto) != str:
+        raise ValueError(f"El campo {campo_con_texto} debe ser texto.")
+    if texto.strip() == "":
+        raise ValueError(f"El campo {campo_con_texto} está vacío.")
+    if respuesta[campo_nulo] is not None:
+        raise ValueError(f"El campo {campo_nulo} debe ser null.")
 
 
 # Este bloque se ejecuta al correr processor.py desde la terminal.
 if __name__ == "__main__":
-    # config.json permite usar ajustes propios. Si falta, usamos el ejemplo del starter.
-    config_path = Path("config.json")
-    if not config_path.exists():
-        config_path = Path("config.example.json")
-
     # Leemos las rutas del proyecto y la dirección a la que enviamos las consultas.
-    texto_config = read_file(config_path)
-    config = json.loads(texto_config)
+    with open("config.example.json", "r", encoding="utf-8") as archivo:
+        config = json.load(archivo)
     inbox_dir = Path(config["inbox_dir"])
     state_path = Path(config["state_file"])
     webhook_url = config["webhook_url"]
