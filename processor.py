@@ -42,7 +42,7 @@ def save_state(state_path, historial):
     """Guarda el historial como JSON en la ruta indicada en la configuración."""
     # El modo "w" abre el archivo para escribir desde el principio.
     with open(state_path, "w", encoding="utf-8") as archivo:
-        json.dump(historial, archivo)
+        json.dump(historial, archivo, indent=2, ensure_ascii=False)
 
 
 def validate_response(respuesta, identificador):

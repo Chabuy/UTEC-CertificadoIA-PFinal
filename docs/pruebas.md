@@ -2,13 +2,11 @@
 
 ## Entorno y procedimiento
 
-Prueba de integración del 7 de diciembre de 2026 con Python 3.14.8 en Windows, n8n 2.46.5 y Gemini `gemini-3.5-flash-lite`. Usamos el webhook publicado en `http://127.0.0.1:5678/webhook/consultas`, una copia de los doce archivos de `inbox/` y un archivo de estado nuevo. [Instrucciones de ejecución](../README.md)
+Prueba de integración del 7 de diciembre de 2026 con Python 3.14.8 en Windows, n8n 2.46.5 y Gemini `gemini-3.5-flash-lite`. Usamos el webhook publicado en `http://127.0.0.1:5678/webhook/consultas
 
-Para repetir la prueba, trabajá con una copia del proyecto que incluya los doce archivos de `inbox/`. En el `config.example.json` de esa copia, indicá la carpeta de entrada en `inbox_dir` y elegí un archivo de estado nuevo dentro de `data/`. Ejecutá `python .\processor.py` dos veces con la misma configuración. La segunda ejecución permite comprobar qué se vuelve a enviar.
 
 ## Casos y resultados
 
-Las doce solicitudes iniciales recibieron HTTP 200. Python validó el formato de las respuestas y guardó un resultado por identificador. La tabla distingue el resultado esperado antes de ejecutar de lo que devolvió Gemini.
 
 | Consulta | Estado esperado | Estado observado | Respuesta o motivo observado |
 | --- | --- | --- | --- |
@@ -28,14 +26,45 @@ Las doce solicitudes iniciales recibieron HTTP 200. Python validó el formato de
 ## Persistencia y recuperación
 
 | Ejecución | Solicitudes a n8n | Resultado |
-| --- | ---: | --- |
+| --- | --- | --- |
 | Primera ejecución con los doce archivos | 12 | Se guardaron 9 resultados `resolved` y 3 `needs_review`. |
 | Segunda ejecución con los mismos archivos | 0 | Los doce resultados quedaron guardados con los mismos datos. |
-| Consulta adicional con una ruta inexistente | 1 | El nuevo ID `consulta_013` recibió HTTP 404 y quedó en `error`. Los doce resultados anteriores se conservaron. |
-| Reintento con la URL correcta | 1 | Se volvió a enviar solo `consulta_013`. Quedó `resolved` y citó `certificaciones`. |
 
-Para repetir el caso adicional, creá `consulta_013.txt` en la carpeta de prueba con la pregunta «¿La constancia digital equivale a un título universitario?». Después de procesar las doce consultas, agregá temporalmente `-inexistente-paso4` al final de `webhook_url` y ejecutá el programa. Restaurá la URL correcta y volvé a ejecutarlo. La evidencia detallada de estas cuatro ejecuciones está en el archivo local `data/integracion-paso4.json`.
+
+## 12 de diciembre de 2026
+
+Se agregó `consulta_015.txt` y se ejecutó el procesador. El historial local `data/state.json` también contiene los resultados de `consulta_013` y `consulta_014`. El archivo guarda el último resultado por identificador y no indica en qué corrida se procesó cada consulta.
+
+| Consulta | Qué pregunta | Estado esperado | Estado observado | Respuesta o motivo guardado |
+| --- | --- | --- | --- | --- |
+| `consulta_013` | El precio de la milanesa. | `needs_review` | `needs_review` | Queda fuera del ámbito del Centro Horizonte. Categoría `fuera_de_alcance`, sin fuentes. |
+| `consulta_014` | La duración y el precio de un curso sin identificarlo. | `needs_review` | `needs_review` | Pide aclarar a qué curso se refiere la consulta. Fuente `cursos`. |
+| `consulta_015` | La duración de Seguridad Digital Cotidiana. | `resolved` | `resolved` | Responde correctamente que dura cuatro semanas. Fuente `cursos`. |
+| `consulta_016` | Duración de Seguridad Digital Cotidiana, calendario 2027, costo de un curso de Inteligencia Artificial y pago con metros de OCA. | `needs_review` | `needs_review` | Deriva la consulta completa porque faltan datos sobre el costo del curso de Inteligencia Artificial y el medio de pago. Fuentes `cursos`, `institucion` e `inscripciones`. |
+| `consulta_017` | Cómo inscribirse y cómo hacer el pago, sin indicar para qué curso. | `needs_review` | `needs_review` | La consulta es ambigua porque no identifica el curso. El motivo guardado indica que la base explica la inscripción por formulario, pero no explica cómo pagar. Fuente `inscripciones`. |
+| `consulta_018` | Archivo de consulta vacío (0 bytes). | `error` | `error` | Python guarda «La consulta está vacía.» y no envía ninguna solicitud al webhook. |
+
+Los seis casos coinciden con el estado esperado. La consulta 016 verifica que, aunque la base indique la duración del curso y publique fechas para 2027, si alguna parte queda sin respuesta se deriva la consulta completa. Antes de la prueba del contrato JSON, el historial local tenía 18 resultados guardados, con 8 en `resolved`, 9 en `needs_review` y 1 en `error`.
+
+## Prueba del contrato JSON
+
+Se cambió intencionalmente el prompt de n8n para que usara `Estado` en lugar de `status` en el JSON de respuesta. Se esperaba que `processor.py` rechazara la respuesta porque el contrato exige el campo `status` con ese nombre exacto.
+
+El resultado fue el esperado. Las consultas con texto quedaron en `error` con el motivo «Falta el campo status en la respuesta de n8n.». 
+
+## Prueba con el archivo de estado corrupto
+
+Se borraron manualmente partes de `data/state.json` para dejar un JSON inválido. Se ejecutó `processor.py` con ese archivo como historial. Se esperaba que el procesador informara el problema y se detuviera antes de enviar consultas a n8n o guardar resultados.
+
+El programa mostró `No se pudo leer el historial data\state.json`. Se comprobó que el contenido y la fecha de modificación del archivo eran idénticos antes y después de ejecutar el programa.
+
+## Prueba con el flujo de n8n despublicado
+
+Se despublicó el flujo **Centro Horizonte - Consultas** con **Unpublish** y se ejecutó `processor.py` con la URL habitual del webhook. El resultado esperado era que Python registrara el fallo .
+
+La `consulta_019` quedó guardada en `data/state.json` con estado `error` y el motivo «El Webhook devolvió HTTP 404». El servidor de n8n respondió, pero la ruta de producción del webhook no estaba disponible con el flujo despublicado.
 
 ## Hallazgos para la comparación del paso 5
 
-Esta ejecución queda como referencia inicial. Hay tres diferencias de estado en `consulta_008`, `consulta_009` y `consulta_011`, y una respuesta contradictoria al comienzo de `consulta_004`. En el paso 5 se podrá comprobar si un cambio de prompt corrige esos casos al volver a ejecutar las doce consultas con un historial nuevo. [Base de conocimiento](../knowledge/knowledge_base.md) · [Política de respuesta](../especificacion_tecnica.md)
+
+
