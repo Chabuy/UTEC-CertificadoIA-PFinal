@@ -12,7 +12,7 @@ El proceso comienza cuando se ejecuta el programa. Usa consultas sintéticas de 
 
 1. **Python** carga los resultados anteriores y revisa los archivos `.txt`. Usa el nombre sin extensión como identificador. Por ejemplo, `consulta_004.txt` se identifica como `consulta_004`. Si el caso ya está resuelto o derivado, sigue con el próximo archivo. En los demás casos, envía a n8n el identificador y la pregunta.
 2. **n8n** recibe la consulta por un webhook, que es la dirección donde Python envía los datos. Lee la base de conocimiento y se la envía a Gemini junto con la pregunta.
-3. **Gemini** identifica el tema principal y propone una respuesta respaldada por la base o un motivo de derivación. n8n devuelve el resultado a Python en JSON.
+3. **Gemini** identifica el tema principal y propone una respuesta respaldada por la base o un motivo de derivación. El nodo **Formatear respuesta** convierte el texto de Gemini en un objeto con `JSON.parse()`. Luego **Respond to Webhook** devuelve ese objeto a Python en JSON con el identificador original de la consulta.
 4. **Python** comprueba que el resultado tenga los campos esperados, que el identificador coincida y que los datos sean coherentes con el estado. Guarda el resultado por identificador en `data/state.json`.
 
 ## Decisiones
@@ -25,7 +25,7 @@ El proceso comienza cuando se ejecuta el programa. Usa consultas sintéticas de 
 | Falla la comunicación con n8n o llega un resultado inválido. | `error`. Python registra el identificador y el motivo, conserva los resultados anteriores y permite reintentar en otra ejecución. |
 
 * **Clasificación y fuentes.** Se registra una categoría principal según el tema central, aunque la pregunta abarque varios temas. Para resolverla, cada afirmación debe estar respaldada por la base. Una derivación registra su motivo y las secciones pertinentes cuando corresponda.
-* **Persistencia.** Un archivo JSON permite consultar el historial entre ejecuciones y encontrar cada resultado por identificador. Un historial solo en memoria se perdería al cerrar el programa. Si el historial está dañado, Python muestra el error y detiene la ejecución para preservar el archivo.
+* **Persistencia.** Un archivo JSON permite consultar el historial entre ejecuciones y encontrar cada resultado por identificador. Si el archivo todavía no existe, Python empieza con un historial vacío. Después de procesar cada consulta, escribe el historial directamente en el archivo de estado configurado. Si el historial está dañado, Python muestra el error y detiene la ejecución para preservar el archivo.
 * **Consultas con varias partes.** Una alternativa sería responder lo confirmado y dejar pendiente el resto. La política del proyecto indica derivar el conjunto para que la persona que lo revise tenga la pregunta completa.
 
 ## Organización del trabajo

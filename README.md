@@ -5,7 +5,7 @@ Proyecto final del Certificado en Desarrollo de Soluciones Digitales con IA de U
 
 ## Cómo funciona
 
-Python lee los archivos `.txt` de `inbox/` y usa el nombre sin extensión como identificador. Envía la consulta a un webhook de n8n, la dirección en la que el flujo recibe los datos. En el flujo, n8n le pasa a Gemini la pregunta y la documentación institucional (knowledge base.md). Python comprueba el formato de la respuesta y guarda el resultado por identificador.
+Python lee los archivos `.txt` de `inbox/` y usa el nombre sin extensión como identificador. Envía la consulta a un webhook de n8n, la dirección en la que el flujo recibe los datos. En el flujo, n8n le pasa a Gemini la pregunta y la documentación institucional de `knowledge/knowledge_base.md`. Python comprueba el formato de la respuesta y guarda el resultado por identificador.
 
 ## Cómo ejecutar
 
@@ -29,7 +29,7 @@ Python lee los archivos `.txt` de `inbox/` y usa el nombre sin extensión como i
 
 ## Cómo leer los resultados
 
-El programa muestra en la terminal el identificador, el estado y la respuesta o el motivo. El archivo de estado guarda el último resultado de cada consulta.
+El programa muestra en la terminal el identificador, el estado y la respuesta o el motivo. El archivo de estado guarda el último resultado de cada consulta. Si está dañado, el procesador muestra el error y se detiene antes de sobrescribirlo.
 
 | Estado | Qué pasó | En la siguiente ejecución |
 | --- | --- | --- |
