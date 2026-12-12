@@ -1,0 +1,194 @@
+{
+  "name": "Centro Horizonte - Consultas",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consultas",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -640,
+        0
+      ],
+      "id": "fb081a43-898b-4dec-8c18-9d33890052ef",
+      "name": "Webhook",
+      "webhookId": "e0a8bb72-c25c-4bd7-9bfc-b6fd6424a025"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/knowledge/knowledge_base.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -416,
+        0
+      ],
+      "id": "3ecde756-5460-4b49-93dd-1a26543bc265",
+      "name": "Leer base de conocimiento"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        0
+      ],
+      "id": "8b4c30d0-243a-4ae5-b23a-4836af5d59cc",
+      "name": "Extraer texto"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sos el asistente de consultas del Centro Horizonte. Clasificá y respondé en español usando exclusivamente la documentación incluida abajo.\n\nDevolvé un único objeto JSON, sin Markdown, con los campos id, category, status, answer, reason y sources.\n- id debe ser el identificador recibido.\n- category debe representar el tema principal. Valores: institucion, cursos, inscripciones, horarios, calendario, certificaciones, fuera_de_alcance.\n- Usá resolved cuando la documentación permita responder todas las partes y ninguna requiera una gestión humana. answer debe ser un texto claro, reason debe ser null y sources debe citar las secciones que respalden todas las afirmaciones.\n- Usá needs_review si falta información, la consulta es ambigua, queda fuera del alcance o requiere una gestión humana. Si una parte queda pendiente, derivá la consulta completa. En ese caso answer debe ser null y reason debe explicar qué hay que revisar.\n- Una negación explícita puede respaldar una respuesta. La falta de información publicada no confirma que una actividad no exista o no vaya a realizarse.\n- sources es una lista sin duplicados. Valores permitidos: institucion, cursos, inscripciones, calendario, certificaciones. Citá las secciones pertinentes al responder o derivar. Usá [] si ninguna sección es pertinente a la derivación.\n- Usá category fuera_de_alcance para una consulta ajena al ámbito institucional.\n\nConsulta en JSON\n{{ JSON.stringify($('Webhook').first().json.body) }}\n\nDocumentación institucional completa\n{{ $json.data }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        32,
+        0
+      ],
+      "id": "3722bf40-b105-46b4-9007-efbeca7af48c",
+      "name": "Consultar a Gemini"
+    },
+    {
+      "parameters": {
+        "jsCode": "let texto = $input.first().json.text.trim();\n\nconst respuesta = JSON.parse(texto);\nreturn [{ json: respuesta }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        0
+      ],
+      "id": "316af266-d763-413a-a195-b79f75c18076",
+      "name": "Formatear respuesta"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ...$json, id: $('Webhook').first().json.body.id } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        528,
+        0
+      ],
+      "id": "1c4670c7-d512-489b-91ca-87bcd9192121",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        224
+      ],
+      "id": "49897ca7-d32d-405e-b813-067ba27c1af0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "TSTuRUFQ3SI9G9j8",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Leer base de conocimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer base de conocimiento": {
+      "main": [
+        [
+          {
+            "node": "Extraer texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer texto": {
+      "main": [
+        [
+          {
+            "node": "Consultar a Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar a Gemini": {
+      "main": [
+        [
+          {
+            "node": "Formatear respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatear respuesta": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Consultar a Gemini",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d1fff72d-bad0-4eb7-a3ff-efc3ec2d15f6",
+  "meta": {
+    "instanceId": "fdc28f7cd14045efcfbb0daf2f7b82d120ce9c77a7c47444a2864b2bb49e5422"
+  },
+  "nodeGroups": [],
+  "id": "ChHorizonte2026X",
+  "tags": []
+}
