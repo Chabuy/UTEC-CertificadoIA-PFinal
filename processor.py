@@ -40,13 +40,9 @@ def load_state(state_path):
 
 def save_state(state_path, historial):
     """Guarda el historial como JSON en la ruta indicada en la configuración."""
-    # Guardamos el diccionario en JSON en un archivo temporal.
-    temporal = f"{state_path}.tmp"
-    with open(temporal, "w", encoding="utf-8") as archivo:
+    # El modo "w" abre el archivo para escribir desde el principio.
+    with open(state_path, "w", encoding="utf-8") as archivo:
         json.dump(historial, archivo)
-
-    # Cuando el archivo temporal está completo, lo movemos a la ruta del historial.
-    os.replace(temporal, state_path)
 
 
 def validate_response(respuesta, identificador):
