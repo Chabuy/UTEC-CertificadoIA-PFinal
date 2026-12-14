@@ -64,7 +64,3 @@ Se despublicó el flujo **Centro Horizonte - Consultas** con **Unpublish** y se 
 
 La `consulta_019` quedó guardada en `data/state.json` con estado `error` y el motivo «El Webhook devolvió HTTP 404». El servidor de n8n respondió, pero la ruta de producción del webhook no estaba disponible con el flujo despublicado.
 
-## Hallazgos para la comparación del paso 5
-
-
-

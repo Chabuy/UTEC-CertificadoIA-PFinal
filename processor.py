@@ -7,14 +7,14 @@ from pathlib import Path
 from http_client import WebhookError, call_n8n
 
 
-def read_file(file_path):
+def read_file(file_path): # el file path es donde esta el archivo de texto que se quiere leer en el inbox
     """Lee un archivo de texto completo y devuelve su contenido."""
     # UTF-8 permite leer tildes y signos como ¿. El with cierra el archivo al terminar.
     with open(file_path, encoding="utf-8") as file:
         return file.read()
 
 
-def load_state(state_path):
+def load_state(state_path): # el state path es la ruta donde se guarda el historial el state.json
     """Lee el historial guardado y devuelve un diccionario por identificador."""
     # En la primera ejecución puede faltar el archivo. Empezamos con un diccionario vacío.
     if not state_path.exists(): # compruba si el archivo existe
@@ -45,7 +45,7 @@ def save_state(state_path, historial):
         json.dump(historial, archivo, indent=2, ensure_ascii=False)
 
 
-def validate_response(respuesta, identificador):
+def validate_response(respuesta, identificador): #respuesta> diccionario con respuesta de n8n | identificador es el nombre del archivo sin extensión
     """Comprueba que la respuesta de n8n cumpla el formato del proyecto."""
     campos = ["id", "category", "status", "answer", "reason", "sources"]
     for campo in campos:
