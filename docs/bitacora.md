@@ -144,3 +144,43 @@ No se modificó ni descartó material.
 ### 7. Próximos pasos y responsables
 * **Luis y Federico:** revisar y documentar en `docs/pruebas.md` los casos de error y consultas problemáticas (incluyendo el caso de referencia de la pregunta 12) y coordinar con César la integración en el repositorio.
 * **Equipo:** cerrar el nombre definitivo del grupo (entre *Out of Matrix*, *Out of Docker* u otras opciones acordadas) y avanzar en los entregables pendientes (`docs/pruebas.md` y `presentacion/README.md`).
+
+## N° 5: Bitácora de equipo
+* **Fecha:** 12/12/2026 - sábado
+* **Hora:** 15:30 - 17:30
+* **Participación:** CA + LD
+
+### 1. Propósito de la sesión
+Revisar los resultados de las pruebas de integración y casos adicionales (`consulta_001` a `consulta_018`), ejecutar las comprobaciones obligatorias de fallos técnicos (contrato JSON, historial corrupto y flujo de n8n despublicado) y definir mejoras concretas en el procesador Python (`processor.py`) y en el prompt/flujo a partir de lo observado.
+
+### 2. Cambios realizados y evidencia asociada
+* Se consolidó el registro de pruebas de las 12 consultas iniciales y los casos adicionales `consulta_013` a `consulta_018` (alcanzando 18 registros en `data/state.json`: 8 `resolved`, 9 `needs_review` y 1 `error` antes de las pruebas de fallo) y se verificó la persistencia entre ejecuciones (12 solicitudes en la primera corrida, 0 en la segunda).
+* Se ejecutaron y documentaron tres pruebas de fallos técnicos:
+  * **Respuesta que incumple el contrato JSON:** se modificó intencionalmente el prompt en n8n cambiando `status` por `estado`. Al ejecutar `processor.py`, el programa rechazó las respuestas y registró `error` con el motivo `Falta el campo status en la respuesta de n8n.`.
+  * **Archivo de estado corrupto:** se editó manualmente `data/state.json` eliminando un fragmento para romper la sintaxis JSON. Al correr `processor.py`, informó `No se pudo leer el historial data\state.json.` (indicando la ubicación del error de lectura) y detuvo la ejecución sin enviar consultas ni sobrescribir ni alterar la fecha de modificación del archivo.
+  * **Fallo de conexión con n8n:** se dejó el flujo de n8n en modo despublicado (`Unpublish`) y se ejecutó `processor.py` (con `consulta_019`). El programa registró el estado `error` en `data/state.json` con el motivo `El Webhook devolvió HTTP 404`.
+* **Mejora de legibilidad en la persistencia JSON (`save_state()` en `processor.py`):** se incorporaron los parámetros `indent=2` y `ensure_ascii=False` en `json.dump(historial, archivo, indent=2, ensure_ascii=False)` para guardar `data/state.json` con saltos de línea, sangría de dos espacios y caracteres con tilde visibles (evitando escapes Unicode como `\u00f3`).
+* **Evidencia asociada:** `docs/pruebas.md`, `processor.py` (función `save_state()`), flujo de n8n y `data/state.json` (ejecución local, excluido del repositorio).
+
+### 3. Decisiones y motivos
+* **Agregar `indent=2, ensure_ascii=False` en `json.dump()` dentro de `save_state()`:** por defecto `json.dump(historial, archivo)` escribía todo el historial en una sola línea y escapaba tildes como `\u00f3`. Aunque Python lo cargaba correctamente, dificultaba la inspección manual durante las pruebas y la depuración; con ambos parámetros se conserva la validez del JSON y mejora la legibilidad humana.
+* **Diferenciar cumplimiento del contrato JSON vs. calidad de respuesta:** se confirmó que `processor.py` valida correctamente la estructura y detiene o registra `error` ante incumplimientos o fallos, mientras que las discrepancias detectadas en el contenido/clasificación de Gemini (`consulta_004`, `consulta_008`, `consulta_009`, `consulta_011`) requieren ajuste y comparación antes vs. después en el prompt/flujo.
+* **Preservar intacto el historial corrupto y derivar consultas compuestas incompletas:** se ratificó que un JSON dañado no debe sobrescribirse automáticamente y que toda consulta con al menos una parte sin confirmar debe ir a `needs_review`.
+
+### 4. Dificultades y cómo se investigaron
+* Al abrir `data/state.json` para auditar los 18 resultados de las pruebas, el archivo aparecía en una única línea continua y con caracteres acentuados escapados (`inscripci\u00f3n`), lo que complicaba verificar cada registro a simple vista.
+* Se investigó el comportamiento por defecto de `json.dump()` en Python y se comprobó que `indent=2` y `ensure_ascii=False` resuelven el formato sin afectar la carga posterior con `json.load()`.
+* También se observó que `data/state.json` guarda el último estado por identificador sin marca de corrida, y que algunas consultas base (`consulta_004`, `consulta_008`, `consulta_009`, `consulta_011`) tuvieron diferencias entre el estado esperado y el observado.
+
+### 5. Uso de IA o ayuda externa y cómo se verificó
+* Se consultó a la IA sobre por qué `data/state.json` se generaba en una sola línea y con secuencias como `\u00f3`; la IA explicó el funcionamiento por defecto de `json.dump(historial, archivo)` y recomendó agregar `indent=2, ensure_ascii=False`.
+* También se utilizó apoyo de IA para estructurar el registro de pruebas y redactar esta entrada de bitácora.
+* César y Luis verificaron que `processor.py` siga guardando y recargando correctamente el historial con la nueva configuración y contrastaron cada prueba con los resultados reales de ejecución.
+
+### 6. Material generado que se corrigió o descartó y motivo
+* **Se reemplazó** la llamada básica `json.dump(historial, archivo)` en `save_state()` por `json.dump(historial, archivo, indent=2, ensure_ascii=False)`, porque la versión sin parámetros dificultaba la lectura y revisión manual del archivo de estado.
+* **Se descartó** dar por definitivas las respuestas observadas en `consulta_004`, `consulta_008`, `consulta_009` y `consulta_011` sin una iteración de ajuste y comparación en `docs/pruebas.md`.
+
+### 7. Próximos pasos y responsables
+* **César y Luis:** probar la modificación en el prompt/workflow para resolver las discrepancias detectadas en la línea base, volver a ejecutar las 12 consultas para documentar la comparación antes vs. después en `docs/pruebas.md` y actualizar `README.md`.
+* **Federico / Equipo:** verificar que `workflow.json` actualizado (sin credenciales ni secretos) esté subido en GitHub y definir el reparto final de exposición para la defensa.
