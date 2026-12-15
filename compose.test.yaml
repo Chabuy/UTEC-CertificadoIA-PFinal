@@ -1,0 +1,28 @@
+# Se usa JUNTO con el compose.yaml del proyecto (que define n8n):
+#   docker compose -f compose.yaml -f compose.test.yaml run --rm tests
+services:
+  # Pruebas automáticas con un n8n simulado. No usan n8n real ni Gemini.
+  tests:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    volumes:
+      - .:/app:ro
+
+  # Ejecuta el processor.py real contra el n8n real.
+  # Comparte la red de n8n, así que 127.0.0.1:5678 de config.example.json funciona.
+  processor:
+    profiles: ["run"]
+    image: python:3.11-slim
+    working_dir: /app
+    network_mode: "service:n8n"
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - .:/app
+    depends_on:
+      n8n:
+        condition: service_healthy
+    command: ["python", "processor.py"]

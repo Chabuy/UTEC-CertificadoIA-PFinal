@@ -2,75 +2,56 @@
 
 Proyecto final del Certificado en Desarrollo de Soluciones Digitales con IA de UTEC. Centro Horizonte es una institución ficticia. El sistema procesa consultas de texto y guarda el resultado para que el equipo administrativo sepa cuáles se respondieron y cuáles requieren revisión humana.
 
+## Integrantes del equipo
+
+Equipo **Odyssey.py**
+
+| Integrante | Responsabilidad principal |
+| --- | --- |
+| César Arvallo | Repositorio en GitHub, `processor.py` y diagrama de flujo |
+| Federico Ramos | Flujo de n8n y su integración con Gemini |
+| Luis Dornelles | Pruebas, bitácora, documentación y presentación |
 
 ## Cómo funciona
 
 Python lee los archivos `.txt` de `inbox/` y usa el nombre sin extensión como identificador. Envía la consulta a un webhook de n8n, la dirección en la que el flujo recibe los datos. En el flujo, n8n le pasa a Gemini la pregunta y la documentación institucional de `knowledge/knowledge_base.md`. Python comprueba el formato de la respuesta y guarda el resultado por identificador.
 
-## Requisitos
+Componentes:
 
-- Git y acceso al repositorio en GitHub.
-- Docker Desktop iniciado en Windows, o Docker con Compose v2 en Linux o macOS.
-- Python 3.11 o posterior instalado en el equipo. Para comprobar la versión, usar `python --version` en Windows o `python3 --version` en Linux y macOS. El proyecto usa la biblioteca estándar de Python.
-- Una clave de la API de Gemini para configurar el flujo. Crear la clave en [Google AI Studio](https://aistudio.google.com/apikey).
+- `processor.py`: lee consultas, valida respuestas, guarda el estado y decide los reintentos.
+- `http_client.py`: transporte HTTP hacia el webhook (ayuda proporcionada por el starter).
+- `workflow.json`: flujo de n8n (Webhook → leer base de conocimiento → Gemini → formatear → responder).
+- `knowledge/knowledge_base.md`: única fuente de información para responder.
 
-## Cómo descargar y ejecutar
+## Configuración y comandos de ejecución
 
-### 1. Clonar el repositorio
+Requisitos: Docker Desktop, Python 3 (solo biblioteca estándar) y una credencial gratuita de Google Gemini cargada **dentro de n8n** (nunca en el código ni en el repositorio).
 
-Abrir PowerShell o la terminal, clonar el repositorio y entrar a la carpeta que contiene `compose.yaml` y `processor.py`.
+1. Levantar n8n:
 
-```text
-git clone https://github.com/Chabuy/UTEC-CertificadoIA-PFinal.git
-cd UTEC-CertificadoIA-PFinal
-```
+   ```powershell
+   docker compose up -d
+   ```
 
-### 2. Iniciar n8n
+   n8n queda en `http://127.0.0.1:5678`. No usar `docker compose down -v`: borraría los datos de n8n.
+2. Si el flujo **Centro Horizonte - Consultas** todavía no está en n8n, importar [workflow.json](workflow.json), seleccionar la credencial en el nodo **Google Gemini Chat Model** y **publicar** el flujo.
+3. Revisar los valores en [config.example.json](config.example.json). El procesador lee ese archivo directamente.
 
-Con Docker en ejecución, ejecutar estos comandos desde la carpeta del proyecto.
+   | Campo | Qué indica |
+   | --- | --- |
+   | `webhook_url` | URL del webhook `POST` de n8n. El ejemplo apunta a `http://127.0.0.1:5678/webhook/consultas`, la URL de producción del flujo publicado. |
+   | `inbox_dir` | Carpeta de entrada. El valor del starter es `inbox`. |
+   | `state_file` | Archivo donde se guardan los resultados. El valor del starter es `data/state.json`. |
 
-```text
-docker compose up -d --wait
-docker compose ps
-```
+4. Ejecutar el procesador desde la carpeta donde está `processor.py`:
 
-Abrir [n8n en el navegador](http://localhost:5678). En el primer inicio de la instancia, crear la cuenta local de n8n. Docker monta automáticamente la carpeta `knowledge/` para que el flujo pueda leer la base institucional.
-
-### 3. Importar, configurar y publicar el flujo
-
-1. Crear un workflow en n8n. En el menú de los tres puntos del editor, elegir **Import from File** o **Import JSON** y seleccionar [workflow.json](workflow.json). [Guía de importación de n8n](https://docs.n8n.io/workflows/export-import/)
-2. Abrir **Google Gemini Chat Model** y crear o seleccionar una credencial **Google Gemini (PaLM)** con la clave propia. Confirmar que esté seleccionado el modelo `gemini-3.5-flash-lite`. Guardar la clave en la credencial de n8n. [Guía de credenciales de Gemini](https://docs.n8n.io/integrations/builtin/credentials/googleai/)
-3. Hacer clic en **Publish**. En el nodo **Webhook**, verificar que la **Production URL** corresponda a la ruta `/webhook/consultas` y al puerto de la instancia. [Guía de publicación de n8n](https://docs.n8n.io/workflows/publish/)
-
-### 4. Ejecutar el procesador
-
-El procesador lee [config.example.json](config.example.json) directamente. Para ejecutar el proyecto con el puerto y las carpetas predeterminados, usar los valores incluidos en el archivo.
-
-| Campo | Valor predeterminado | Qué indica |
-| --- | --- | --- |
-| `webhook_url` | `http://127.0.0.1:5678/webhook/consultas` | URL de producción que recibe las consultas mediante `POST`. Si cambia el puerto, actualizar esta URL. |
-| `inbox_dir` | `inbox` | Carpeta de entrada con archivos `.txt` de ejemplo incluidos en el repo. |
-| `state_file` | `data/state.json` | Archivo de resultados. El procesador lo crea al guardar el primer resultado. |
-
-Ejecutar desde la carpeta del proyecto.
-
-En Windows
-
-```powershell
-python .\processor.py
-```
-
-En Linux o macOS
-
-```bash
-python3 processor.py
-```
-
-La primera ejecución muestra el identificador y el resultado de cada consulta en la terminal y guarda los resultados en `data/state.json`.
+   ```powershell
+   python .\processor.py
+   ```
 
 ## Cómo leer los resultados
 
-El programa muestra en la terminal el identificador, el estado y la respuesta o el motivo. El archivo de estado guarda el último resultado de cada consulta. Si está dañado, el procesador muestra el error y se detiene antes de sobrescribirlo.
+El programa muestra en la terminal el identificador, el estado y la respuesta o el motivo. El archivo de estado guarda el último resultado de cada consulta. Si está dañado, el procesador muestra el error y se detiene antes de sobrescribirlo. El archivo de estado es local y no se publica.
 
 | Estado | Qué pasó | En la siguiente ejecución |
 | --- | --- | --- |
@@ -78,8 +59,38 @@ El programa muestra en la terminal el identificador, el estado y la respuesta o 
 | `needs_review` | La consulta requiere revisión humana y se guarda el motivo. | Python la salta. |
 | `error` | Hubo un problema, como una pregunta vacía, un fallo de conexión o una respuesta con formato inválido. | Python vuelve a intentar procesarla una vez. |
 
-## Detener n8n o revisar un error
+## Instrucciones para reproducir las pruebas
 
-- Si el procesador informa **HTTP 404**, verificar que el flujo esté publicado y que `webhook_url` use la URL de producción.
-- Si n8n no inicia, comprobar que Docker esté en ejecución y revisar `docker compose logs --tail 100 n8n`.
-- Para detener n8n, ejecutar `docker compose stop`. Para retomarlo, ejecutar `docker compose up -d --wait`. El volumen conserva el workflow y la credencial.
+1. **Pruebas automáticas** (11 pruebas con un n8n simulado; no usan Gemini ni n8n real):
+
+   ```powershell
+   python -m unittest discover -s tests -v
+   ```
+
+   O con Docker:
+
+   ```powershell
+   docker compose -f compose.yaml -f compose.test.yaml run --rm tests
+   ```
+
+2. **Pruebas con el flujo real**: con n8n levantado y el flujo publicado, ejecutar `python .\processor.py` sobre las 12 consultas públicas y las propias (`inbox/consulta_013.txt` en adelante). Para repetir, mover o borrar `data/state.json`.
+3. **Persistencia**: ejecutar el procesador dos veces seguidas; la segunda debe enviar 0 solicitudes a n8n.
+4. **Fallo técnico y recuperación**: despublicar el flujo en n8n, ejecutar con una consulta nueva (queda en `error` por HTTP 404), volver a publicar y ejecutar de nuevo.
+
+El registro con fechas, resultados y comparaciones está en [docs/pruebas.md](docs/pruebas.md).
+
+## Limitaciones conocidas
+
+- La salida de Gemini no es determinista: algunas consultas (por ejemplo 009 y 011) pueden cambiar de estado entre ejecuciones.
+- En algunas consultas el modelo mezcla «Sí/No» con una respuesta que dice lo contrario (caso 004).
+- La base de conocimiento es pequeña y sintética; lo que no está escrito se deriva a revisión humana.
+- El estado se guarda en un archivo JSON local, sin concurrencia ni base de datos.
+- Un archivo de estado corrupto detiene el programa a propósito; se repara a mano.
+- Cada ejecución consume cuota del servicio gratuito de Gemini.
+
+## Documentación y entrega
+
+- Diseño: [docs/diseno.md](docs/diseno.md) y diagrama de flujo en [docs/diagrama-flujo-centro-horizonte.pdf](docs/diagrama-flujo-centro-horizonte.pdf)
+- Bitácora de equipo: [docs/bitacora.md](docs/bitacora.md)
+- Pruebas: [docs/pruebas.md](docs/pruebas.md)
+- Presentación y guion de demostración: [presentacion/README.md](presentacion/README.md)
